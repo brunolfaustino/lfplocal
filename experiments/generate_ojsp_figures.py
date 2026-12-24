@@ -20,12 +20,12 @@ def _set_ieee_style() -> None:
         {
             "font.family": "DejaVu Sans",
             "font.size": 8.5,
-            "axes.titlesize": 9.5,
+            "axes.titlesize": 9.2,
             "axes.titleweight": "bold",
             "axes.labelsize": 8.5,
             "xtick.labelsize": 7.5,
             "ytick.labelsize": 7.5,
-            "legend.fontsize": 7.2,
+            "legend.fontsize": 7.0,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.grid": True,
@@ -41,13 +41,13 @@ def fig1_filter_and_cleanline(fig_dir: Path) -> None:
     resp = cascade_frequency_response(fs=1000.0)
     f = resp["freqs_hz"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.7))
+    fig, axes = plt.subplots(1, 2, figsize=(7.3, 2.75))
 
-    # Panel A: Low-frequency Delta transition + passband
+    # Panel A: Proposed SOS HP + FIR LP vs Conventional 501-tap FIR Bandpass
     ax = axes[0]
     m = f <= 100.0
-    ax.plot(f[m], resp["db_v3"][m], color="#0072B2", lw=1.8, label="Proposed v3 (SOS HP 1 Hz + FIR LP 80 Hz)")
-    ax.plot(f[m], resp["db_v2"][m], color="#D55E00", lw=1.6, ls="--", label="Legacy CBEB v2 (Dual 501-tap FIR)")
+    ax.plot(f[m], resp["db_v3"][m], color="#0072B2", lw=1.8, label="Proposed (SOS HP 1 Hz + FIR LP 80 Hz)")
+    ax.plot(f[m], resp["db_v2"][m], color="#D55E00", lw=1.6, ls="--", label="Conventional 501-tap FIR (1–100 + 80 Hz)")
     ax.axvspan(1.0, 4.0, color="#F0E442", alpha=0.28, label="Delta (1–4 Hz)")
     ax.axvspan(13.0, 30.0, color="#009E73", alpha=0.14, label="Beta (13–30 Hz)")
     ax.set_xscale("log")
@@ -55,10 +55,10 @@ def fig1_filter_and_cleanline(fig_dir: Path) -> None:
     ax.set_ylim(-60, 3)
     ax.set_xlabel("Frequency (Hz, log scale)")
     ax.set_ylabel("Zero-phase Gain (dB)")
-    ax.set_title("(a) Filter Cascade Response: Delta Preservation")
-    ax.annotate("v2: -9.5 dB @ 1 Hz\n(-4.6 dB @ 2 Hz)", xy=(1.5, -7.1), xytext=(2.8, -28),
-                arrowprops=dict(arrowstyle="->", color="#D55E00", lw=1.0), fontsize=7.0, color="#D55E00")
-    ax.legend(loc="lower left", frameon=True, framealpha=0.9)
+    ax.set_title("(a) Band-Limiting Response: Delta Preservation")
+    ax.annotate("Conv. FIR: -9.5 dB @ 1 Hz\n(-4.6 dB @ 2 Hz)", xy=(1.5, -7.1), xytext=(2.8, -28),
+                arrowprops=dict(arrowstyle="->", color="#D55E00", lw=1.0), fontsize=6.9, color="#D55E00")
+    ax.legend(loc="lower left", frameon=True, framealpha=0.92)
 
     # Panel B: CleanLine vs IIR Notch around 50 Hz in Gamma band
     ax = axes[1]
@@ -83,7 +83,7 @@ def fig1_filter_and_cleanline(fig_dir: Path) -> None:
     ax.set_xlabel("Frequency (Hz)")
     ax.set_ylabel("PSD (dB/Hz)")
     ax.set_title("(b) 50 Hz Suppression inside Gamma Band")
-    ax.legend(loc="lower right", frameon=True, framealpha=0.9)
+    ax.legend(loc="lower right", frameon=True, framealpha=0.92)
 
     plt.tight_layout()
     fig.savefig(fig_dir / "fig1_filter_and_cleanline.png")
@@ -93,18 +93,18 @@ def fig1_filter_and_cleanline(fig_dir: Path) -> None:
 def fig2_synthetic_benchmark(bench_dir: Path, fig_dir: Path) -> None:
     df = pd.read_csv(bench_dir / "preprocessing_benchmark_summary.csv")
     labels = {
-        "v3_ar_cleanline": "v3 (AR+CleanLine)",
-        "v3_masked_cleanline": "v3 (Masked)",
-        "v3_ola50_cleanline": "v3 (OLA-50%)",
-        "v3_parrm_native": "v3 + PARRM",
-        "v3_notch_linear": "v3 (Notch+Lin)",
-        "cbeb_v2_chunk": "CBEB v2 (Chunk)",
-        "whole_fir_v2": "Whole FIR (v2)",
-        "whole_sos_iir": "Whole SOS-IIR",
-        "hampel_cleanline": "Hampel",
-        "wavelet_bayes": "Wavelet (Bayes)",
-        "parrm_only_lp": "PARRM + SOS",
-        "template_sub_lp": "Template Sub",
+        "v3_ar_cleanline": "Proposed (AR+CleanLine)",
+        "v3_masked_cleanline": "Proposed (Masked)",
+        "v3_ola50_cleanline": "Proposed (OLA-50%)",
+        "v3_parrm_native": "Proposed + PARRM",
+        "v3_notch_linear": "Proposed (Notch+Lin)",
+        "cbeb_v2_chunk": "Conv. FIR (Chunked)",
+        "whole_fir_v2": "Whole-Record FIR",
+        "whole_sos_iir": "Whole-Record SOS-IIR",
+        "hampel_cleanline": "Hampel Filter",
+        "wavelet_bayes": "Wavelet (BayesShrink)",
+        "parrm_only_lp": "PARRM + SOS-IIR",
+        "template_sub_lp": "Template Subtraction",
     }
     colors = {
         "v3_ar_cleanline": "#0072B2",
@@ -121,9 +121,9 @@ def fig2_synthetic_benchmark(bench_dir: Path, fig_dir: Path) -> None:
         "template_sub_lp": "#BCBD22",
     }
 
-    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.4))
+    fig, axes = plt.subplots(2, 2, figsize=(7.5, 5.4))
     panels = [
-        ("clean", "delta_err_med", "(a) Clean: Delta Power Error (%)"),
+        ("clean", "delta_err_med", "(a) Clean Regime: Delta Error (%)"),
         ("spikes_drift", "beta_err_med", "(b) Spikes + Drift: Beta Error (%)"),
         ("line_emg", "clean_beta_err_med", "(c) Line + EMG: Clean-Chunk Beta Err. (%)"),
         ("dbs_130hz", "beta_err_med", "(d) 130 Hz DBS (2048 Hz): Beta Error (%)"),
@@ -134,15 +134,21 @@ def fig2_synthetic_benchmark(bench_dir: Path, fig_dir: Path) -> None:
         cols_bar = [colors.get(m, "#555555") for m in sub["method"]]
         ax.barh(y, sub[col], color=cols_bar, edgecolor="black", linewidth=0.4, height=0.72)
         ax.set_yticks(y)
-        ax.set_yticklabels([labels.get(m, m) for m in sub["method"]], fontsize=7.2)
+        ax.set_yticklabels([labels.get(m, m) for m in sub["method"]], fontsize=7.0)
         ax.invert_yaxis()
         ax.set_xlabel("Median Absolute % Error vs Ground Truth")
         ax.set_title(title, fontsize=8.8)
         for idx_i, val in enumerate(sub[col]):
-            ax.text(val + max(sub[col]) * 0.02 + 0.05, idx_i, f"{val:.2f}%" if val < 1.0 else f"{val:.1f}%", va="center", fontsize=6.5)
-        ax.set_xlim(0, max(sub[col]) * 1.24 + 0.3)
+            ax.text(
+                val + max(sub[col]) * 0.02 + 0.05,
+                idx_i,
+                f"{val:.2f}%" if val < 1.0 else f"{val:.1f}%",
+                va="center",
+                fontsize=6.5,
+            )
+        ax.set_xlim(0, max(sub[col]) * 1.25 + 0.3)
 
-    fig.subplots_adjust(wspace=0.48, hspace=0.38)
+    fig.subplots_adjust(wspace=0.52, hspace=0.38)
     fig.savefig(fig_dir / "fig2_synthetic_benchmark.png")
     plt.close(fig)
 
@@ -150,7 +156,7 @@ def fig2_synthetic_benchmark(bench_dir: Path, fig_dir: Path) -> None:
 def fig3_spectral_1f_stress(bench_dir: Path, fig_dir: Path) -> None:
     df = pd.read_csv(bench_dir / "spectral_1f_stress_summary.csv")
     est_styles = {
-        "welch_argmax_0p5hz": ("Welch argmax (0.5 Hz, v2)", "#D55E00", "o", "--"),
+        "welch_argmax_0p5hz": ("Welch argmax (0.5 Hz)", "#D55E00", "o", "--"),
         "multitaper_parabolic": ("Multitaper parabolic", "#E69F00", "s", "-."),
         "fooof_periodic": ("FOOOF / specparam periodic", "#0072B2", "^", "-"),
         "irasa_oscillatory": ("IRASA oscillatory", "#009E73", "D", "-"),
@@ -183,7 +189,7 @@ def fig3_spectral_1f_stress(bench_dir: Path, fig_dir: Path) -> None:
 
 def fig4_bodleian_within_between(bod_dir: Path, fig_dir: Path) -> None:
     dw = pd.read_csv(bod_dir / "v3_within_effects.csv")
-    db = pd.read_csv(bod_dir / "v3_between_effects.csv")
+    db = pd.read_csv(bod_dir / "v3_between_effects.csv").set_index("metric")
 
     pct_metrics = [
         ("delta_rel_power", "Delta rel. power"),
@@ -193,24 +199,27 @@ def fig4_bodleian_within_between(bod_dir: Path, fig_dir: Path) -> None:
         ("low_beta_rel_power", "Low-beta (13–20 Hz)"),
         ("high_beta_rel_power", "High-beta (20–30 Hz)"),
         ("periodic_beta_power", "Periodic beta (1/f-free)"),
+        ("periodic_low_beta_power", "Periodic low-beta"),
+        ("periodic_high_beta_power", "Periodic high-beta"),
         ("gamma_rel_power", "Gamma rel. power*"),
         ("beta_peak_rel_power", "Beta peak salience"),
     ]
     abs_metrics = [
+        ("aperiodic_exponent", "1/f exponent (FOOOF)"),
+        ("irasa_exponent", "1/f exponent (IRASA)"),
         ("beta_peak_freq_hz", "Raw beta peak (Hz)"),
         ("periodic_beta_peak_freq_hz", "Periodic beta peak (Hz)"),
         ("irasa_beta_peak_freq_hz", "IRASA beta peak (Hz)"),
-        ("aperiodic_exponent", "1/f exponent (FOOOF)"),
         ("pac_beta_gamma_z", "PAC z (13–30 -> 30–80)"),
         ("pac_lowbeta_gamma_z", "PAC z (13–22 -> 30–80)"),
     ]
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 4.35))
+    fig, axes = plt.subplots(1, 2, figsize=(7.5, 4.6))
 
     # Left: Percentage-change biomarkers (Med vs DBS with BCa thick + Cluster thin CIs)
     ax = axes[0]
     y = np.arange(len(pct_metrics))
-    off_shift = 0.16
+    off_shift = 0.17
     for cohort, col, dy in [("Medication", "#009E73", -off_shift), ("DBS", "#D55E00", +off_shift)]:
         sub = dw[dw["cohort"] == cohort].set_index("metric")
         vals = [sub.loc[m, "effect"] for m, _ in pct_metrics]
@@ -221,15 +230,15 @@ def fig4_bodleian_within_between(bod_dir: Path, fig_dir: Path) -> None:
         for i in range(len(pct_metrics)):
             ax.plot([clo[i], chi[i]], [y[i] + dy, y[i] + dy], color=col, lw=1.0, alpha=0.55)
             ax.plot([blo[i], bhi[i]], [y[i] + dy, y[i] + dy], color=col, lw=2.5, alpha=0.95)
-        ax.scatter(vals, y + dy, color=col, s=26, zorder=5, label=f"{cohort} (thick: BCa 95% CI; thin: Cluster CI)")
+        ax.scatter(vals, y + dy, color=col, s=24, zorder=5, label=f"{cohort} (thick: BCa 95% CI; thin: Cluster CI)")
     ax.axvline(0, color="black", lw=0.8, ls="--")
     ax.set_yticks(y)
-    ax.set_yticklabels([lbl for _, lbl in pct_metrics], fontsize=7.5)
+    ax.set_yticklabels([lbl for _, lbl in pct_metrics], fontsize=7.3)
     ax.invert_yaxis()
     ax.set_xlabel("Median % Change (ON vs OFF)")
-    ax.set_title("(a) Spectral Power & Salience (v3)", fontsize=9.0)
+    ax.set_title("(a) Spectral Power, Sub-Bands & Salience", fontsize=8.8)
 
-    # Right: Physical/z-scale biomarkers (Peak Hz, 1/f exponent, PAC z)
+    # Right: Physical/z-scale biomarkers (1/f exponent, Peak Hz, PAC z) + Between-cohort q badges
     ax = axes[1]
     y2 = np.arange(len(abs_metrics))
     for cohort, col, dy in [("Medication", "#009E73", -off_shift), ("DBS", "#D55E00", +off_shift)]:
@@ -242,17 +251,23 @@ def fig4_bodleian_within_between(bod_dir: Path, fig_dir: Path) -> None:
         for i in range(len(abs_metrics)):
             ax.plot([clo[i], chi[i]], [y2[i] + dy, y2[i] + dy], color=col, lw=1.0, alpha=0.55)
             ax.plot([blo[i], bhi[i]], [y2[i] + dy, y2[i] + dy], color=col, lw=2.5, alpha=0.95)
-        ax.scatter(vals, y2 + dy, color=col, s=26, zorder=5)
+        ax.scatter(vals, y2 + dy, color=col, s=24, zorder=5)
+    # Annotate significant between-cohort dissociations
+    for i, (m, _) in enumerate(abs_metrics):
+        if m in db.index and db.loc[m, "q_perm"] < 0.05:
+            ax.text(2.95, y2[i], f"Med-DBS\nq={db.loc[m, 'q_perm']:.3f}", va="center", ha="right",
+                    fontsize=6.2, color="#0072B2", fontweight="bold")
     ax.axvline(0, color="black", lw=0.8, ls="--")
     ax.set_yticks(y2)
-    ax.set_yticklabels([lbl for _, lbl in abs_metrics], fontsize=7.5)
+    ax.set_yticklabels([lbl for _, lbl in abs_metrics], fontsize=7.3)
     ax.invert_yaxis()
-    ax.set_xlabel(r"Median Absolute $\Delta$ (Hz, $\chi$, or $z$)")
-    ax.set_title("(b) Peak Freq., 1/f Slope & PAC (v3)", fontsize=9.0)
+    ax.set_xlim(-8.3, 3.2)
+    ax.set_xlabel(r"Median Absolute $\Delta$ ($\chi$, Hz, or $z$)")
+    ax.set_title("(b) 1/f Slope, Peak Freq. & PAC (Med vs DBS)", fontsize=8.8)
 
     handles, leg_labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, leg_labels, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.03), frameon=True, fontsize=7.3)
-    fig.subplots_adjust(wspace=0.52, top=0.88)
+    fig.legend(handles, leg_labels, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.03), frameon=True, fontsize=7.2)
+    fig.subplots_adjust(wspace=0.54, top=0.88)
     fig.savefig(fig_dir / "fig4_bodleian_within_v3.png")
     plt.close(fig)
 
@@ -305,7 +320,7 @@ def fig5_temporal_and_multiverse(bod_dir: Path, fig_dir: Path) -> None:
     ax.set_xlim(102, 58)
     ax.set_xlabel("Quality Retention (%)")
     ax.set_ylabel(r"Between $\Delta\chi$ (Med $-$ DBS)")
-    ax.set_title(r"(b) $1/f^\chi$ Dissociation (9/9)", fontsize=8.5)
+    ax.set_title(r"(b) $1/f^\chi$ Dissociation (Med$-$DBS)", fontsize=8.5)
     ax.legend(loc="lower left", frameon=True, framealpha=0.9, fontsize=6.5)
 
     # Right: Between-cohort raw vs periodic beta peak frequency
