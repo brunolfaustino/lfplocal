@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-grade 300-DPI figures for the IEEE OJSP manuscript."""
+"""Generate publication-grade 300-DPI figures for the IEEE TNSRE manuscript."""
 
 from __future__ import annotations
 
@@ -346,9 +346,9 @@ def fig5_temporal_and_multiverse(bod_dir: Path, fig_dir: Path) -> None:
 
 def main() -> None:
     _set_ieee_style()
-    bench_dir = Path("analysis_outputs/ojsp_v3/synthetic_benchmark")
-    bod_dir = Path("analysis_outputs/ojsp_v3/bodleian_v3")
-    fig_dir = Path("analysis_outputs/ojsp_v3/figures")
+    bench_dir = Path("results/synthetic_benchmark")
+    bod_dir = Path("results/bodleian_v3")
+    fig_dir = Path("results/figures")
     fig_dir.mkdir(parents=True, exist_ok=True)
 
     fig1_filter_and_cleanline(fig_dir)

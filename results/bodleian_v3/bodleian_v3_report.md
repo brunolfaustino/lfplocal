@@ -1,4 +1,4 @@
-# Bodleian/BNDU v3 Empirical Analysis Report (IEEE OJSP)
+# Bodleian/BNDU Empirical Analysis Report (IEEE TNSRE)
 
 ## 1. Signal Quality & Harmonic-Excluded SNR
 
@@ -35,22 +35,22 @@ Real DBS-ON PARRM ablation (n=26): median |Delta beta_rel| = 0.01475, median |De
 | cbeb8 | DBS | beta_peak_freq_hz | abs | 26 | -1.8382 | -7.8837 | 0.0 | -7.054 | 0.0 | 0.015 | 0.03 | nan | nan |
 | cbeb8 | DBS | beta_peak_rel_power | pct | 26 | 27.6348 | 17.8295 | 35.3828 | 19.1303 | 36.0298 | 0.0043 | 0.0115 | nan | nan |
 | cbeb8 | DBS | pac_beta_gamma_z | abs | 26 | -0.4469 | -2.6218 | 0.5513 | -2.6038 | 0.5259 | 0.4796 | 0.4796 | nan | nan |
-| ojsp8 | Medication | aperiodic_exponent | abs | 29 | 0.114 | -0.0069 | 0.2167 | -0.0069 | 0.3025 | 0.0754 | 0.1005 | 0.1434 | 0.0265 |
-| ojsp8 | Medication | periodic_beta_power | pct | 29 | -16.946 | -55.983 | -5.9444 | -55.983 | -4.7499 | 0.0424 | 0.0678 | 0.0862 | 0.0067 |
-| ojsp8 | Medication | periodic_low_beta_power | pct | 29 | -44.14 | -74.4725 | -10.7976 | -74.4081 | -9.0646 | 0.0206 | 0.0678 | 0.0496 | 0.0015 |
-| ojsp8 | Medication | periodic_high_beta_power | pct | 29 | -8.5804 | -38.2427 | 8.7023 | -38.2427 | 13.878 | 0.042 | 0.0678 | 0.0964 | 0.0218 |
-| ojsp8 | Medication | periodic_beta_peak_freq_hz | abs | 29 | -0.1661 | -0.5274 | 1.5978 | -0.2367 | 1.7373 | 0.7047 | 0.8054 | 0.7389 | 0.0576 |
-| ojsp8 | Medication | low_beta_rel_power | pct | 29 | -39.2924 | -65.4771 | -5.876 | -65.4804 | 18.8474 | 0.0199 | 0.0678 | 0.0595 | 1.0 |
-| ojsp8 | Medication | high_beta_rel_power | pct | 29 | -17.9852 | -58.9874 | 9.9823 | -58.9874 | 32.2348 | 0.04 | 0.0678 | 0.1284 | 0.0386 |
-| ojsp8 | Medication | pac_lowbeta_gamma_z | abs | 29 | -0.0214 | -0.2075 | 0.3968 | -0.1969 | 0.3968 | 1.0 | 1.0 | 1.0 | 1.0 |
-| ojsp8 | DBS | aperiodic_exponent | abs | 26 | 0.6431 | 0.5283 | 0.8608 | 0.5533 | 0.8473 | 0.0058 | 0.0155 | nan | nan |
-| ojsp8 | DBS | periodic_beta_power | pct | 26 | -55.1306 | -80.5522 | -22.9611 | -80.5522 | -22.9611 | 0.0173 | 0.0323 | nan | nan |
-| ojsp8 | DBS | periodic_low_beta_power | pct | 26 | -55.6967 | -91.6444 | -29.9832 | -91.3731 | -25.4361 | 0.0376 | 0.0501 | nan | nan |
-| ojsp8 | DBS | periodic_high_beta_power | pct | 26 | -51.4644 | -75.463 | -11.0753 | -72.8672 | -11.0753 | 0.0202 | 0.0323 | nan | nan |
-| ojsp8 | DBS | periodic_beta_peak_freq_hz | abs | 26 | 0.3271 | -1.7174 | 1.2364 | -1.1128 | 1.2758 | 0.7377 | 0.7377 | nan | nan |
-| ojsp8 | DBS | low_beta_rel_power | pct | 26 | -59.7013 | -77.709 | -40.4185 | -76.5494 | -41.0468 | 0.0046 | 0.0155 | nan | nan |
-| ojsp8 | DBS | high_beta_rel_power | pct | 26 | -66.5085 | -78.9407 | -55.96 | -78.8506 | -60.9613 | 0.0015 | 0.012 | nan | nan |
-| ojsp8 | DBS | pac_lowbeta_gamma_z | abs | 26 | -0.5466 | -1.635 | 0.6578 | -1.0816 | 0.5794 | 0.4805 | 0.5491 | nan | nan |
+| aperiodic8 | Medication | aperiodic_exponent | abs | 29 | 0.114 | -0.0069 | 0.2167 | -0.0069 | 0.3025 | 0.0754 | 0.1005 | 0.1434 | 0.0265 |
+| aperiodic8 | Medication | periodic_beta_power | pct | 29 | -16.946 | -55.983 | -5.9444 | -55.983 | -4.7499 | 0.0424 | 0.0678 | 0.0862 | 0.0067 |
+| aperiodic8 | Medication | periodic_low_beta_power | pct | 29 | -44.14 | -74.4725 | -10.7976 | -74.4081 | -9.0646 | 0.0206 | 0.0678 | 0.0496 | 0.0015 |
+| aperiodic8 | Medication | periodic_high_beta_power | pct | 29 | -8.5804 | -38.2427 | 8.7023 | -38.2427 | 13.878 | 0.042 | 0.0678 | 0.0964 | 0.0218 |
+| aperiodic8 | Medication | periodic_beta_peak_freq_hz | abs | 29 | -0.1661 | -0.5274 | 1.5978 | -0.2367 | 1.7373 | 0.7047 | 0.8054 | 0.7389 | 0.0576 |
+| aperiodic8 | Medication | low_beta_rel_power | pct | 29 | -39.2924 | -65.4771 | -5.876 | -65.4804 | 18.8474 | 0.0199 | 0.0678 | 0.0595 | 1.0 |
+| aperiodic8 | Medication | high_beta_rel_power | pct | 29 | -17.9852 | -58.9874 | 9.9823 | -58.9874 | 32.2348 | 0.04 | 0.0678 | 0.1284 | 0.0386 |
+| aperiodic8 | Medication | pac_lowbeta_gamma_z | abs | 29 | -0.0214 | -0.2075 | 0.3968 | -0.1969 | 0.3968 | 1.0 | 1.0 | 1.0 | 1.0 |
+| aperiodic8 | DBS | aperiodic_exponent | abs | 26 | 0.6431 | 0.5283 | 0.8608 | 0.5533 | 0.8473 | 0.0058 | 0.0155 | nan | nan |
+| aperiodic8 | DBS | periodic_beta_power | pct | 26 | -55.1306 | -80.5522 | -22.9611 | -80.5522 | -22.9611 | 0.0173 | 0.0323 | nan | nan |
+| aperiodic8 | DBS | periodic_low_beta_power | pct | 26 | -55.6967 | -91.6444 | -29.9832 | -91.3731 | -25.4361 | 0.0376 | 0.0501 | nan | nan |
+| aperiodic8 | DBS | periodic_high_beta_power | pct | 26 | -51.4644 | -75.463 | -11.0753 | -72.8672 | -11.0753 | 0.0202 | 0.0323 | nan | nan |
+| aperiodic8 | DBS | periodic_beta_peak_freq_hz | abs | 26 | 0.3271 | -1.7174 | 1.2364 | -1.1128 | 1.2758 | 0.7377 | 0.7377 | nan | nan |
+| aperiodic8 | DBS | low_beta_rel_power | pct | 26 | -59.7013 | -77.709 | -40.4185 | -76.5494 | -41.0468 | 0.0046 | 0.0155 | nan | nan |
+| aperiodic8 | DBS | high_beta_rel_power | pct | 26 | -66.5085 | -78.9407 | -55.96 | -78.8506 | -60.9613 | 0.0015 | 0.012 | nan | nan |
+| aperiodic8 | DBS | pac_lowbeta_gamma_z | abs | 26 | -0.5466 | -1.635 | 0.6578 | -1.0816 | 0.5794 | 0.4805 | 0.5491 | nan | nan |
 | irasa2 | Medication | irasa_exponent | abs | 29 | 0.2786 | 0.0442 | 0.448 | -0.018 | 0.5128 | 0.002 | 0.004 | 0.0271 | 0.0126 |
 | irasa2 | Medication | irasa_beta_peak_freq_hz | abs | 29 | -0.0747 | -1.4597 | 0.7986 | -1.0923 | 0.7986 | 0.8499 | 0.8499 | 0.8556 | 1.0 |
 | irasa2 | DBS | irasa_exponent | abs | 26 | 0.566 | 0.2711 | 0.7106 | 0.2754 | 0.7013 | 0.0156 | 0.0312 | nan | nan |
@@ -69,14 +69,14 @@ Real DBS-ON PARRM ablation (n=26): median |Delta beta_rel| = 0.01475, median |De
 | cbeb8 | beta_peak_freq_hz | 0.0 | -1.8382 | 1.8382 | 0.0 | 6.4375 | 0.0 | 7.054 | 0.0012 | 0.0048 |
 | cbeb8 | beta_peak_rel_power | 0.066 | 0.4774 | -0.4114 | -0.6448 | -0.2231 | -0.5354 | -0.1437 | 0.0003 | 0.0024 |
 | cbeb8 | pac_beta_gamma_z | -0.1129 | -0.4469 | 0.334 | -0.9567 | 2.5269 | -0.893 | 2.4938 | 0.5238 | 0.5987 |
-| ojsp8 | aperiodic_exponent | 0.114 | 0.6431 | -0.529 | -0.8223 | -0.3786 | -0.7735 | -0.3311 | 0.0002 | 0.0016 |
-| ojsp8 | periodic_beta_power | -0.5686 | -1.4603 | 0.8918 | -0.6886 | 3.7274 | -0.7218 | 3.7009 | 0.2523 | 0.4036 |
-| ojsp8 | periodic_low_beta_power | -0.5108 | -0.2404 | -0.2704 | -1.235 | 0.606 | -1.0962 | 0.9319 | 0.5348 | 0.6113 |
-| ojsp8 | periodic_high_beta_power | -0.3026 | -0.7495 | 0.4469 | -0.4838 | 1.9855 | -0.2483 | 2.2318 | 0.1978 | 0.3956 |
-| ojsp8 | periodic_beta_peak_freq_hz | -0.1661 | 0.3271 | -0.4931 | -1.8094 | 1.4027 | -1.4171 | 2.255 | 0.4857 | 0.6113 |
-| ojsp8 | low_beta_rel_power | -0.0396 | -0.0433 | 0.0037 | -0.0451 | 0.0561 | -0.042 | 0.0732 | 0.8928 | 0.8928 |
-| ojsp8 | high_beta_rel_power | -0.0278 | -0.059 | 0.0312 | -0.021 | 0.0979 | -0.0165 | 0.1138 | 0.1242 | 0.3956 |
-| ojsp8 | pac_lowbeta_gamma_z | -0.0214 | -0.5466 | 0.5252 | -1.1519 | 1.4214 | -0.886 | 1.5402 | 0.1587 | 0.3956 |
+| aperiodic8 | aperiodic_exponent | 0.114 | 0.6431 | -0.529 | -0.8223 | -0.3786 | -0.7735 | -0.3311 | 0.0002 | 0.0016 |
+| aperiodic8 | periodic_beta_power | -0.5686 | -1.4603 | 0.8918 | -0.6886 | 3.7274 | -0.7218 | 3.7009 | 0.2523 | 0.4036 |
+| aperiodic8 | periodic_low_beta_power | -0.5108 | -0.2404 | -0.2704 | -1.235 | 0.606 | -1.0962 | 0.9319 | 0.5348 | 0.6113 |
+| aperiodic8 | periodic_high_beta_power | -0.3026 | -0.7495 | 0.4469 | -0.4838 | 1.9855 | -0.2483 | 2.2318 | 0.1978 | 0.3956 |
+| aperiodic8 | periodic_beta_peak_freq_hz | -0.1661 | 0.3271 | -0.4931 | -1.8094 | 1.4027 | -1.4171 | 2.255 | 0.4857 | 0.6113 |
+| aperiodic8 | low_beta_rel_power | -0.0396 | -0.0433 | 0.0037 | -0.0451 | 0.0561 | -0.042 | 0.0732 | 0.8928 | 0.8928 |
+| aperiodic8 | high_beta_rel_power | -0.0278 | -0.059 | 0.0312 | -0.021 | 0.0979 | -0.0165 | 0.1138 | 0.1242 | 0.3956 |
+| aperiodic8 | pac_lowbeta_gamma_z | -0.0214 | -0.5466 | 0.5252 | -1.1519 | 1.4214 | -0.886 | 1.5402 | 0.1587 | 0.3956 |
 | irasa2 | irasa_exponent | 0.2786 | 0.566 | -0.2874 | -0.5451 | 0.0595 | -0.5896 | 0.118 | 0.0894 | 0.1788 |
 | irasa2 | irasa_beta_peak_freq_hz | -0.0747 | -0.0426 | -0.032 | -3.1061 | 1.9905 | -2.8664 | 1.8211 | 0.9686 | 0.9686 |
 

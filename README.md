@@ -2,7 +2,7 @@
 
 **Localized, artifact-resilient preprocessing, aperiodic--periodic ($1/f^\chi$) spectral parameterization, synthetic ground-truth benchmarking, and small-$n$ hierarchical inference for monochannel/bipolar subthalamic LFP recordings.**
 
-Companion open-source Python package for our *IEEE Open Journal of Signal Processing* submission (extending our accepted CBEB 2026 paper, *IEEE Xplore, in press*).
+Companion open-source Python package for our *IEEE Transactions on Neural Systems and Rehabilitation Engineering (TNSRE)* submission (preliminary within-cohort preprocessing concepts were presented in part at CBEB 2026, *IEEE Xplore, in press*).
 
 ---
 
@@ -51,7 +51,7 @@ Summary outputs are included in [`results/synthetic_benchmark/benchmark_report.m
 Download the open Bodleian/BNDU STN-LFP dataset (CC BY-SA 4.0, DOI: `10.5287/bodleian:mzJ7YwXvo`) and pass its path to:
 ```bash
 PYTHONPATH=. python3 experiments/run_bodleian_v3_analysis.py --raw-root /path/to/bodleian/raw
-PYTHONPATH=. python3 experiments/generate_ojsp_figures.py
+PYTHONPATH=. python3 experiments/generate_figures.py
 ```
 Pre-computed aggregate tables, reports, and publication figures (300 DPI) are archived in [`results/`](results/).
 
@@ -76,6 +76,14 @@ lfplocal/
 If you use `lfplocal` or its synthetic STN-LFP benchmark in your research, please cite:
 
 ```bibtex
+@article{faustino2026tnsre,
+  author  = {Faustino, Bruno Luiz and de Albuquerque, Victor Hugo C.},
+  title   = {Localized Artifact-Resilient Preprocessing and Aperiodic-Periodic Spectral Parameterization for Subthalamic Local Field Potentials: Dissociating Levodopa and Deep Brain Stimulation Biomarkers in Parkinson's Disease},
+  journal = {IEEE Trans. Neural Syst. Rehabil. Eng.},
+  year    = {2026},
+  note    = {Submitted}
+}
+
 @inproceedings{faustino2026cbeb,
   author    = {Faustino, Bruno Luiz and Oliveira, Guilherme Lawrence Rebou{\c{c}}as and de Albuquerque, Victor Hugo C.},
   title     = {A Robust Chunked Preprocessing and Inference Pipeline for Long Subthalamic LFP Recordings: Beta-Band Effects of Levodopa and Deep Brain Stimulation in Parkinson's Disease},
