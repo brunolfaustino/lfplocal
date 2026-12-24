@@ -97,8 +97,8 @@ CBEB_FAMILY = [
     "pac_beta_gamma_z",
 ]
 
-# New 1/f periodic/aperiodic + sub-band family (OJSP extension).
-OJSP_NEW_FAMILY = [
+# Aperiodic-periodic (1/f) and beta sub-band family.
+APERIODIC_SUBBAND_FAMILY = [
     "aperiodic_exponent",
     "periodic_beta_power",
     "periodic_low_beta_power",
@@ -378,7 +378,7 @@ def run_hierarchical_inference(df_agg: pd.DataFrame, out_dir: Path) -> tuple[pd.
     med_off, med_on = _paired("Medication")
     dbs_off, dbs_on = _paired("DBS")
 
-    for family_name, metrics in [("cbeb8", CBEB_FAMILY), ("ojsp8", OJSP_NEW_FAMILY), ("irasa2", ["irasa_exponent", "irasa_beta_peak_freq_hz"])]:
+    for family_name, metrics in [("cbeb8", CBEB_FAMILY), ("aperiodic8", APERIODIC_SUBBAND_FAMILY), ("irasa2", ["irasa_exponent", "irasa_beta_peak_freq_hz"])]:
         # Within Medication
         med_p_list = []
         med_cp_list = []
@@ -669,7 +669,7 @@ def run_quality_multiverse(df_agg: pd.DataFrame, out_dir: Path) -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--raw-root", type=Path, default=Path("Consolidated/DBS-Med Comparison Unified/raw"))
-    parser.add_argument("--out", type=Path, default=Path("analysis_outputs/ojsp_v3/bodleian_v3"))
+    parser.add_argument("--out", type=Path, default=Path("results/bodleian_v3"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -691,7 +691,7 @@ def main() -> None:
 
     report = "\n".join(
         [
-            "# Bodleian/BNDU v3 Empirical Analysis Report (IEEE OJSP)\n",
+            "# Bodleian/BNDU Empirical Analysis Report (IEEE TNSRE)\n",
             "## 1. Signal Quality & Harmonic-Excluded SNR\n",
             _df_md(snr_summary),
             "\n\n## 2. Real DBS-ON Native-Rate PARRM Ablation\n",

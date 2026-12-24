@@ -2,11 +2,11 @@
 """Run ground-truth synthetic STN-LFP benchmark comparing lfplocal v3 vs literature baselines.
 
 Outputs:
-- analysis_outputs/ojsp_v3/synthetic_benchmark/preprocessing_benchmark_raw.csv
-- analysis_outputs/ojsp_v3/synthetic_benchmark/preprocessing_benchmark_summary.csv
-- analysis_outputs/ojsp_v3/synthetic_benchmark/spectral_1f_stress_raw.csv
-- analysis_outputs/ojsp_v3/synthetic_benchmark/spectral_1f_stress_summary.csv
-- analysis_outputs/ojsp_v3/synthetic_benchmark/benchmark_report.md
+- results/synthetic_benchmark/preprocessing_benchmark_raw.csv
+- results/synthetic_benchmark/preprocessing_benchmark_summary.csv
+- results/synthetic_benchmark/spectral_1f_stress_raw.csv
+- results/synthetic_benchmark/spectral_1f_stress_summary.csv
+- results/synthetic_benchmark/benchmark_report.md
 """
 
 from __future__ import annotations
@@ -211,7 +211,7 @@ def run_spectral_1f_stress(n_seeds: int = 15) -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, default=12)
-    parser.add_argument("--out", type=Path, default=Path("analysis_outputs/ojsp_v3/synthetic_benchmark"))
+    parser.add_argument("--out", type=Path, default=Path("results/synthetic_benchmark"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
