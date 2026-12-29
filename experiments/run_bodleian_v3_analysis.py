@@ -691,7 +691,7 @@ def main() -> None:
 
     report = "\n".join(
         [
-            "# Bodleian/BNDU Empirical Analysis Report (IEEE TNSRE)\n",
+            "# Bodleian/BNDU Empirical Analysis Report (IEEE OJSP)\n",
             "## 1. Signal Quality & Harmonic-Excluded SNR\n",
             _df_md(snr_summary),
             "\n\n## 2. Real DBS-ON Native-Rate PARRM Ablation\n",

@@ -28,14 +28,24 @@ from scipy import signal
 from lfplocal.baselines import (
     clean_cbeb_v2,
     clean_hampel,
+    clean_swt_bayes,
+    clean_vmd_denoise,
     clean_wavelet_denoise,
     clean_whole_sos_iir,
+    remove_dbs_adaptive_comb,
     remove_dbs_parrm,
+    remove_dbs_smarta,
+    remove_dbs_ssa,
     remove_dbs_template_subtraction,
 )
 from lfplocal.filters import decimate_polyphase, fir_bandpass
 from lfplocal.pac import compute_pac_zscore
-from lfplocal.pipeline import PipelineConfig, preprocess_chunk_v3, preprocess_recording_v3
+from lfplocal.pipeline import (
+    PipelineConfig,
+    preprocess_causal_streaming,
+    preprocess_chunk_v3,
+    preprocess_recording_v3,
+)
 from lfplocal.spectral import (
     compute_multitaper_psd,
     compute_welch_psd_masked,
@@ -254,6 +264,19 @@ def run_cleaning_method(
         mask = np.concatenate([c.artifact_mask for c in chunks]) if chunks else None
         return sig, fs, mask
 
+    if method == "v3_smarta_native":
+        cfg = PipelineConfig(
+            line_method="cleanline", repair_method="ar", overlap=0.0, use_smarta_native=True
+        )
+        sig, fs, chunks, _ = preprocess_recording_v3(raw_native, fs_native, cfg)
+        mask = np.concatenate([c.artifact_mask for c in chunks]) if chunks else None
+        return sig, fs, mask
+
+    if method == "v3_causal_streaming":
+        x_dec, fs = decimate_polyphase(raw_native, fs_native, 1000.0)
+        sig, mask, _ = preprocess_causal_streaming(x_dec, fs)
+        return sig, fs, mask
+
     if method == "v3_notch_linear":
         cfg = PipelineConfig(line_method="notch", repair_method="linear", overlap=0.0)
         sig, fs, chunks, _ = preprocess_recording_v3(raw_native, fs_native, cfg)
@@ -261,6 +284,11 @@ def run_cleaning_method(
         return sig, fs, mask
 
     # Decimate first for standard single-rate baselines (except native-rate DBS methods).
+    if method == "smarta_only_lp":
+        sig_s = remove_dbs_smarta(raw_native, fs_native, nominal_freq_hz=130.0)
+        x, fs = decimate_polyphase(sig_s, fs_native, 1000.0)
+        return clean_whole_sos_iir(x, fs), fs, None
+
     if method == "parrm_only_lp":
         sig_p = remove_dbs_parrm(raw_native, fs_native, nominal_freq_hz=130.0)
         x, fs = decimate_polyphase(sig_p, fs_native, 1000.0)
@@ -274,6 +302,24 @@ def run_cleaning_method(
     x_dec, fs = decimate_polyphase(raw_native, fs_native, 1000.0)
     n = len(x_dec)
     clen = int(60.0 * fs)
+
+    if method == "vmd_denoise":
+        parts = [clean_vmd_denoise(x_dec[s : min(n, s + clen)], fs) for s in range(0, n, clen)]
+        return np.concatenate(parts), fs, None
+
+    if method == "swt_bayes":
+        parts = [clean_swt_bayes(x_dec[s : min(n, s + clen)], fs) for s in range(0, n, clen)]
+        return np.concatenate(parts), fs, None
+
+    if method == "ssa_only_lp":
+        sig_ssa = remove_dbs_ssa(raw_native, fs_native)
+        x, fs = decimate_polyphase(sig_ssa, fs_native, 1000.0)
+        return clean_whole_sos_iir(x, fs), fs, None
+
+    if method == "adaptive_comb_lp":
+        sig_c = remove_dbs_adaptive_comb(raw_native, fs_native, nominal_freq_hz=130.0)
+        x, fs = decimate_polyphase(sig_c, fs_native, 1000.0)
+        return clean_whole_sos_iir(x, fs), fs, None
 
     if method == "cbeb_v2_chunk":
         parts = [clean_cbeb_v2(x_dec[s : min(n, s + clen)], fs) for s in range(0, n, clen)]

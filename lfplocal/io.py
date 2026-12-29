@@ -178,3 +178,92 @@ def compute_quality_metrics(
         "emg_ratio_35_80_over_1_80": emg_ratio,
         "outlier_pct": outlier_pct,
     }
+
+
+def parse_brainvision_vhdr(vhdr_path: Path) -> Dict[str, object]:
+    """Parse a BrainVision .vhdr header file without external MNE dependency."""
+    text = Path(vhdr_path).read_text(encoding="utf-8", errors="ignore")
+    section = ""
+    info: Dict[str, object] = {"channels": [], "resolutions": []}
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith(";"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1].strip()
+            continue
+        if "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip(), v.strip()
+        if section == "Common Infos":
+            if k == "DataFile":
+                info["data_file"] = v
+            elif k == "NumberOfChannels":
+                info["n_channels"] = int(v)
+            elif k == "SamplingInterval":
+                interval_us = float(v)
+                info["sampling_interval_us"] = interval_us
+                info["fs_hz"] = 1e6 / interval_us
+            elif k == "DataOrientation":
+                info["data_orientation"] = v
+        elif section == "Binary Infos":
+            if k == "BinaryFormat":
+                info["binary_format"] = v
+        elif section == "Channel Infos" and k.startswith("Ch"):
+            parts = v.split(",")
+            ch_name = parts[0].strip()
+            res = float(parts[2].strip()) if len(parts) >= 3 and parts[2].strip() else 1.0
+            info["channels"].append(ch_name)
+            info["resolutions"].append(res)
+    return info
+
+
+def load_brainvision_pair(vhdr_path: Path) -> Tuple[np.ndarray, np.ndarray, float, Dict[str, object]]:
+    """Load a 2-channel BrainVision recording from NEMAR nm001029.
+
+    Returns ``(orig_uV, stim_uV, fs_hz, meta)`` where ``orig_uV`` is the clean
+    human resting STN-LFP (``STN_bipolar_orig``) and ``stim_uV`` is the paired
+    signal with agar-phantom DBS artifact superimposed on ``10-50 s``
+    (``STN_bipolar_stim``).
+    """
+    vhdr_path = Path(vhdr_path)
+    meta = parse_brainvision_vhdr(vhdr_path)
+    eeg_path = vhdr_path.parent / str(meta["data_file"])
+    fmt = str(meta.get("binary_format", "IEEE_FLOAT_32")).upper()
+    dtype = "<f4" if "FLOAT_32" in fmt else ("<i2" if "INT_16" in fmt else "<f8")
+    n_ch = int(meta.get("n_channels", 2))
+    raw = np.fromfile(eeg_path, dtype=dtype)
+    if str(meta.get("data_orientation", "MULTIPLEXED")).upper() == "VECTORIZED":
+        data = raw.reshape(n_ch, -1).T.astype(float)
+    else:
+        data = raw.reshape(-1, n_ch).astype(float)
+    resolutions = meta.get("resolutions", [1.0] * n_ch)
+    for i in range(n_ch):
+        data[:, i] *= float(resolutions[i])
+    ch_names = [str(c) for c in meta.get("channels", [])]
+    orig_idx = ch_names.index("STN_bipolar_orig") if "STN_bipolar_orig" in ch_names else 0
+    stim_idx = ch_names.index("STN_bipolar_stim") if "STN_bipolar_stim" in ch_names else 1
+    fs_hz = float(meta["fs_hz"])
+    return data[:, orig_idx].copy(), data[:, stim_idx].copy(), fs_hz, meta
+
+
+def build_nm001029_manifest(root: Path) -> pd.DataFrame:
+    """Build manifest DataFrame for all recordings in NEMAR nm001029."""
+    root = Path(root)
+    rows = []
+    for vhdr in sorted(root.rglob("*_ieeg.vhdr")):
+        parts = vhdr.stem.split("_")
+        subj = next((p for p in parts if p.startswith("sub-")), "sub-unknown")
+        ses = next((p for p in parts if p.startswith("ses-")), "ses-unknown")
+        run = next((p for p in parts if p.startswith("run-")), "run-unknown")
+        rows.append(
+            {
+                "record_id": f"{subj}_{ses}_{run}",
+                "subject_id": subj,
+                "session_id": ses,
+                "run_id": run,
+                "vhdr_path": str(vhdr),
+            }
+        )
+    return pd.DataFrame(rows)

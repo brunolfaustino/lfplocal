@@ -1,4 +1,4 @@
-# Bodleian/BNDU Empirical Analysis Report (IEEE TNSRE)
+# Bodleian/BNDU Empirical Analysis Report (IEEE OJSP)
 
 ## 1. Signal Quality & Harmonic-Excluded SNR
 

@@ -32,7 +32,7 @@ from lfplocal.artifacts import (
     detect_spikes_mad,
     repair_gaps,
 )
-from lfplocal.baselines import remove_dbs_parrm
+from lfplocal.baselines import remove_dbs_parrm, remove_dbs_smarta
 from lfplocal.filters import (
     cleanline_multitaper,
     decimate_polyphase,
@@ -65,6 +65,7 @@ class PipelineConfig:
     repair_method: RepairMethod = "ar"
     ar_order: int = 16
     use_parrm_native: bool = False
+    use_smarta_native: bool = False
     parrm_nominal_freq_hz: float = 130.0
 
 
@@ -195,7 +196,9 @@ def preprocess_recording_v3(
     """
     cfg = cfg or PipelineConfig()
     sig = np.asarray(raw_native, dtype=float)
-    if cfg.use_parrm_native and fs_native > 2.5 * cfg.parrm_nominal_freq_hz:
+    if cfg.use_smarta_native and fs_native > 2.5 * cfg.parrm_nominal_freq_hz:
+        sig = remove_dbs_smarta(sig, fs_native, nominal_freq_hz=cfg.parrm_nominal_freq_hz)
+    elif cfg.use_parrm_native and fs_native > 2.5 * cfg.parrm_nominal_freq_hz:
         sig = remove_dbs_parrm(sig, fs_native, nominal_freq_hz=cfg.parrm_nominal_freq_hz)
 
     raw_dec, fs = decimate_polyphase(sig, fs_native, cfg.target_fs_hz)
@@ -240,3 +243,131 @@ def preprocess_recording_v3(
 
     recon = np.divide(acc, w_acc, out=np.zeros_like(acc), where=w_acc > EPS)
     return recon, fs, results, raw_dec
+
+
+def preprocess_causal_streaming(
+    raw: np.ndarray,
+    fs: float,
+    hp_hz: float = 1.0,
+    hp_order: int = 4,
+    lp_hz: float = 80.0,
+    lp_order: int = 4,
+    line_freq_hz: float = 50.0,
+    mad_win_sec: float = 2.0,
+    spike_thr_mad: float = 6.0,
+    lms_mu: float = 0.005,
+) -> Tuple[np.ndarray, np.ndarray, Dict[str, float]]:
+    """Strictly causal (zero-lookahead) streaming variant of lfplocal for real-time aDBS.
+
+    Uses zero future samples at every stage:
+    1. Strictly causal trailing-window MAD spike detection & sample-and-hold/AR(1)
+       causal prediction before filtering (prevents impulse ringing).
+    2. Causal SOS Butterworth high-pass (1 Hz) + causal SOS Butterworth low-pass (80 Hz)
+       via ``scipy.signal.sosfilt`` (low beta-band group delay, ~8-15 ms).
+    3. Causal adaptive LMS sinusoidal line canceller at ``line_freq_hz`` (zero
+       broadband gamma hole and zero lookahead delay).
+
+    Returns ``(cleaned, spike_mask, latency_info)``.
+    """
+    x = np.asarray(raw, dtype=float)
+    n = len(x)
+    nyq = fs / 2.0
+    if n < 32:
+        return x.copy(), np.zeros(n, dtype=bool), {"algorithmic_lookahead_ms": 0.0, "beta_group_delay_ms": 0.0}
+
+    # Step 1: Strictly causal trailing-window MAD despiker (past-only rolling statistics).
+    win = max(32, int(round(mad_win_sec * fs)))
+    import pandas as pd
+
+    s = pd.Series(x)
+    # Shift by 1 sample so detection at time t depends STRICTLY on samples <= t-1 (strictly causal).
+    prev = s.shift(1)
+    rmed = prev.rolling(win, min_periods=16).median().to_numpy(copy=True)
+    init_n = min(n, 17)
+    for idx in range(init_n):
+        if idx == 0:
+            rmed[idx] = x[0]
+        else:
+            rmed[idx] = float(np.median(x[:idx]))
+
+    abs_dev = pd.Series(np.abs(prev.to_numpy() - rmed))
+    rmad = abs_dev.rolling(win, min_periods=16).median().to_numpy(copy=True)
+    for idx in range(init_n):
+        if idx <= 1:
+            rmad[idx] = 1.0
+        else:
+            hist = x[:idx]
+            rmad[idx] = float(np.median(np.abs(hist - np.median(hist)))) + EPS
+
+    scale = np.maximum(rmad / 0.6744897501960817, 1e-6)
+    dx = np.diff(x, prepend=x[0])
+    dx_prev = pd.Series(dx).shift(1)
+    d_med = dx_prev.rolling(win, min_periods=16).median().to_numpy(copy=True)
+    for idx in range(init_n):
+        if idx <= 1:
+            d_med[idx] = 0.0
+        else:
+            d_med[idx] = float(np.median(dx[1:idx]))
+    d_abs_dev = pd.Series(np.abs(dx_prev.to_numpy() - d_med))
+    d_mad = d_abs_dev.rolling(win, min_periods=16).median().to_numpy(copy=True)
+    for idx in range(init_n):
+        if idx <= 1:
+            d_mad[idx] = 1.0
+        else:
+            hist = dx[1:idx]
+            d_mad[idx] = float(np.median(np.abs(hist - np.median(hist)))) + EPS
+    d_scale = np.maximum(d_mad / 0.6744897501960817, 1e-6)
+
+    spike_mask = np.zeros(n, dtype=bool)
+    y = x.copy()
+    last_clean = x[0]
+    last_slope = 0.0
+    for i in range(1, n):
+        z_a = abs(x[i] - rmed[i]) / scale[i]
+        z_d = abs((x[i] - last_clean) - d_med[i]) / d_scale[i]
+        if i >= 16 and (z_a > spike_thr_mad or z_d > spike_thr_mad):
+            spike_mask[i] = True
+            # Causal damped linear prediction from last clean state.
+            y[i] = last_clean + 0.5 * last_slope
+        else:
+            last_slope = x[i] - last_clean
+            last_clean = x[i]
+
+    # Step 2: Strictly causal SOS Butterworth high-pass + low-pass (zero future samples).
+    sos_hp = signal.butter(hp_order, hp_hz / nyq, btype="highpass", output="sos")
+    sos_lp = signal.butter(lp_order, min(lp_hz, nyq - 1.0) / nyq, btype="lowpass", output="sos")
+    y = signal.sosfilt(sos_hp, y - y[0])
+    y = signal.sosfilt(sos_lp, y)
+
+    # Step 3: Strictly causal LMS adaptive sinusoidal canceller at line_freq_hz.
+    if 0.5 < line_freq_hz < nyq - 1.0 and lms_mu > 0.0:
+        t = np.arange(n, dtype=float) / fs
+        ang = 2.0 * np.pi * line_freq_hz * t
+        c_vec = np.cos(ang)
+        s_vec = np.sin(ang)
+        w_c = 0.0
+        w_s = 0.0
+        y_out = np.empty(n, dtype=float)
+        for i in range(n):
+            ref_c = c_vec[i]
+            ref_s = s_vec[i]
+            err = y[i] - (w_c * ref_c + w_s * ref_s)
+            y_out[i] = err
+            w_c += lms_mu * err * ref_c
+            w_s += lms_mu * err * ref_s
+        y = y_out
+
+    # Compute analytical beta-band (20 Hz) group delay of the causal SOS cascade.
+    b_hp, a_hp = signal.sos2tf(sos_hp)
+    b_lp, a_lp = signal.sos2tf(sos_lp)
+    w_grid = np.array([2.0 * np.pi * 20.0 / fs])
+    _, gd_hp = signal.group_delay((b_hp, a_hp), w=w_grid)
+    _, gd_lp = signal.group_delay((b_lp, a_lp), w=w_grid)
+    beta_gd_ms = float((gd_hp[0] + gd_lp[0]) * 1000.0 / fs)
+
+    latency_info = {
+        "algorithmic_lookahead_ms": 0.0,
+        "beta_group_delay_ms": beta_gd_ms,
+        "spike_masked_pct": float(np.mean(spike_mask) * 100.0),
+    }
+    return y, spike_mask, latency_info

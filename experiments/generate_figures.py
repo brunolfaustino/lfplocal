@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-grade 300-DPI figures for the IEEE TNSRE manuscript."""
+"""Generate publication-grade 300-DPI figures for the IEEE OJSP manuscript."""
 
 from __future__ import annotations
 
