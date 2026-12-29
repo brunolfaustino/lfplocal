@@ -87,14 +87,6 @@ lfplocal/
 If you use `lfplocal` or its benchmarks in your research, please cite:
 
 ```bibtex
-@article{faustino2026ojsp,
-  author  = {Faustino, Bruno Luiz and de Albuquerque, Victor Hugo C.},
-  title   = {Localized Artifact-Resilient Preprocessing and Aperiodic-Periodic Spectral Parameterization for Single-Channel Non-Stationary Neural Signals: Theory, Multi-Dataset Benchmarking, and Subthalamic LFP Validation},
-  journal = {IEEE Open Journal of Signal Processing},
-  year    = {2026},
-  note    = {Submitted}
-}
-
 @inproceedings{faustino2026cbeb,
   author    = {Faustino, Bruno Luiz and Oliveira, Guilherme Lawrence Rebou{\c{c}}as and de Albuquerque, Victor Hugo C.},
   title     = {A Robust Chunked Preprocessing and Inference Pipeline for Long Subthalamic LFP Recordings: Beta-Band Effects of Levodopa and Deep Brain Stimulation in Parkinson's Disease},
